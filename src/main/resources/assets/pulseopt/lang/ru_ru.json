@@ -1,0 +1,6 @@
+{
+  "key.pulseopt.open_menu": "Открыть меню PulseOpt",
+  "key.category.pulseopt.main": "PulseOpt",
+  "modmenu.summaryTranslation.pulseopt": "Движковый оптимизатор FPS и TPS без ухудшения графики.",
+  "modmenu.descriptionTranslation.pulseopt": "Лёгкий движковый оптимизатор FPS и TPS для Minecraft 26.2 Fabric. Заметно повышает и стабилизирует FPS, снижает нагрузку на CPU/GPU/RAM без потери качества картинки."
+}

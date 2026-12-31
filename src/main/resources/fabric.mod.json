@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "pulseopt",
+  "version": "${version}",
+  "name": "PulseOpt",
+  "description": "Engine-level FPS & TPS optimizer for MC 26.2 Fabric — higher & smoother FPS, lower CPU/GPU load, clean visuals.\nДвижковый оптимизатор FPS/TPS для MC 26.2 Fabric — высокий и стабильный FPS, меньше нагрузки на ПК без потери качества картинки.",
+  "authors": [
+    "Timur"
+  ],
+  "contact": {
+    "homepage": "https://github.com/Timyr1543/PulseOpt",
+    "sources": "https://github.com/Timyr1543/PulseOpt",
+    "issues": "https://github.com/Timyr1543/PulseOpt/issues"
+  },
+  "icon": "assets/pulseopt/icon.png",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.pulseopt.PulseOptMod"
+    ],
+    "client": [
+      "com.pulseopt.client.PulseOptClient"
+    ],
+    "modmenu": [
+      "com.pulseopt.client.PulseOptModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "pulseopt.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

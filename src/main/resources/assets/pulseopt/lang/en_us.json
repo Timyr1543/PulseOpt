@@ -1,0 +1,6 @@
+{
+  "key.pulseopt.open_menu": "Open PulseOpt Menu",
+  "key.category.pulseopt.main": "PulseOpt",
+  "modmenu.summaryTranslation.pulseopt": "Engine-level FPS & TPS optimizer with lower CPU/GPU load and clean visuals.",
+  "modmenu.descriptionTranslation.pulseopt": "Lightweight engine-level FPS & TPS optimizer for Minecraft 26.2 Fabric. Boosts frame rate, stabilizes 1% Low, and cuts CPU/GPU/RAM overhead without degrading visuals."
+}
