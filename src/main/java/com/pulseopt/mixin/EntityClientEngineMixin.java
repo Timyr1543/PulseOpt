@@ -20,11 +20,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Pure client-side engine optimizations for Entity (0.3.0-alpha, 0-Boxing @WrapMethod, 0-Volatile FrameThresholds):
+ * Pure client-side engine optimizations for Entity (0.1.1-alpha, 0-Boxing @WrapMethod, 0-Volatile FrameThresholds):
  * 1. Skips redundant client-side applyEffectsFromBlocks() & applyEffectsFromBlocksForLastMovements() for remote entities.
- * 2. Skips redundant client-side updateFluidInteraction() FluidState chunk scans (aquatic mobs protected!).
- * 3. Skips redundant client-side Entity.isInWall() Stream/AABB/VoxelShape scans on remote entities.
- * 4. Skips off-screen/distant water splash & sprint particle bursts.
+ * 2. Skips redundant client-side updateFluidInteraction() & updateSwimming() scans (aquatic mobs protected!).
+ * 3. Skips off-screen/distant water splash & sprint particle bursts.
  */
 @Mixin(Entity.class)
 public abstract class EntityClientEngineMixin {
@@ -135,17 +134,5 @@ public abstract class EntityClientEngineMixin {
             PulseOptStats.FLUID_SCANS_SKIPPED.inc();
             ci.cancel();
         }
-    }
-
-    @WrapMethod(method = "isInWall")
-    private boolean pulseopt$skipRemoteClientWallCheck(Operation<Boolean> original) {
-        if (FrameThresholds.enabled && FrameThresholds.skipClientRemoteWallCheck) {
-            Entity self = (Entity) (Object) this;
-            if (self.level().isClientSide() && !(self instanceof LocalPlayer)) {
-                PulseOptStats.WALL_CHECKS_SKIPPED.inc();
-                return false;
-            }
-        }
-        return original.call();
     }
 }

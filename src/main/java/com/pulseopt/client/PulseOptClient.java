@@ -53,19 +53,16 @@ public final class PulseOptClient implements ClientModInitializer {
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             LightCache.clearAll();
-            EntityShadowCache.clearAll();
             StringWidthCache.invalidateAll();
             StringVisualOrderCache.clearNow();
             PreparedTextCache.clearNow();
             ComponentWrapHelper.clearNow();
-            XpOrbQuadPool.clearNow();
             WorldTextPrepareCache.clearNow();
             BlockTintFastCache.clearNow();
             GuiItemStateCache.clearNow();
             GroundItemStateCache.clearNow();
             WeatherColumnCache.clearNow();
             WallOcclusionCuller.clearNow();
-            BlockEntityStateCache.clearNow();
             DistantEntityStateCache.clearNow();
             BiomeLookupCache.invalidateAll();
             if (PulseOptConfig.get().worldUnloadMemoryTrim) {
@@ -113,19 +110,16 @@ public final class PulseOptClient implements ClientModInitializer {
                         long beforeMb = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
                         SoundDedupeCache.clear();
                         LightCache.clearAll();
-                        EntityShadowCache.clearAll();
                         StringWidthCache.invalidateAll();
                         StringVisualOrderCache.clearNow();
                         PreparedTextCache.clearNow();
                         ComponentWrapHelper.clearNow();
-                        XpOrbQuadPool.clearNow();
                         WorldTextPrepareCache.clearNow();
                         BlockTintFastCache.clearNow();
                         GuiItemStateCache.clearNow();
                         GroundItemStateCache.clearNow();
                         WeatherColumnCache.clearNow();
                         WallOcclusionCuller.clearNow();
-                        BlockEntityStateCache.clearNow();
                         DistantEntityStateCache.clearNow();
                         BiomeLookupCache.invalidateAll();
                         System.gc();
@@ -207,7 +201,7 @@ public final class PulseOptClient implements ClientModInitializer {
             );
         });
 
-        PulseOptMod.LOGGER.info("PulseOpt 0.1.0-alpha initialized (148 unique mixins). Press F9 or use ModMenu.");
+        PulseOptMod.LOGGER.info("PulseOpt 0.1.1-alpha initialized (134 unique mixins). Press F9 or use ModMenu.");
     }
 
     private static int startBench(Consumer<Component> out, int seconds) {
@@ -366,7 +360,7 @@ public final class PulseOptClient implements ClientModInitializer {
     private static void sendStatus(Consumer<Component> out) {
         PulseOptConfig cfg = PulseOptConfig.get();
         List<String> companions = PulseOptMixinPlugin.getDetectedCompanions();
-        out.accept(Component.literal("=== PulseOpt 0.1.0-alpha (MC 26.2, 148 unique mixins) ===").withStyle(ChatFormatting.AQUA));
+        out.accept(Component.literal("=== PulseOpt 0.1.1-alpha (MC 26.2, 134 unique mixins) ===").withStyle(ChatFormatting.AQUA));
         out.accept(Component.literal("Пресет: " + cfg.presetName
                 + " | Тема: " + cfg.uiTheme
                 + " | Стаб.: " + AdaptiveFpsGovernor.getStabilityScore() + "%"
@@ -380,7 +374,7 @@ public final class PulseOptClient implements ClientModInitializer {
     }
 
     private static void sendStats(Consumer<Component> out) {
-        out.accept(Component.literal("=== PulseOpt 0.1.0-alpha — Сэкономлено ===").withStyle(ChatFormatting.GOLD));
+        out.accept(Component.literal("=== PulseOpt 0.1.1-alpha — Сэкономлено ===").withStyle(ChatFormatting.GOLD));
         if (!PulseOptStats.TRACKING) {
             out.accept(Component.literal("Фоновая телеметрия выключена (0% нагрузки в игре). Вкл: /pulseopt toggle telemetry или откройте [F9].")
                     .withStyle(ChatFormatting.YELLOW));

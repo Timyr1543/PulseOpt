@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.pulseopt.client.AdaptiveFpsGovernor;
-import com.pulseopt.client.BlockEntityStateCache;
 import com.pulseopt.client.DistantEntityStateCache;
 import com.pulseopt.client.FrameThresholds;
 import com.pulseopt.stats.PulseOptStats;
@@ -187,7 +186,6 @@ public abstract class LevelExtractorMixin {
         this.pulseopt$lastOutline = null;
         this.pulseopt$lastState = null;
         this.pulseopt$lastPosLong = Long.MIN_VALUE;
-        BlockEntityStateCache.clearNow();
         DistantEntityStateCache.clearNow();
     }
 
@@ -198,7 +196,6 @@ public abstract class LevelExtractorMixin {
             if (posLong == this.pulseopt$lastPosLong) {
                 this.pulseopt$lastOutline = null;
             }
-            BlockEntityStateCache.invalidatePosAndNeighbors(pos.getX(), pos.getY(), pos.getZ());
         }
     }
 }

@@ -12,7 +12,7 @@ public final class PulseOptMod implements ModInitializer {
     @Override
     public void onInitialize() {
         PulseOptConfig.load();
-        LOGGER.info("PulseOpt 0.1.0-alpha initialized for Minecraft 26.2 (enabled={}, preset={}, theme={})",
+        LOGGER.info("PulseOpt 0.1.1-alpha initialized for Minecraft 26.2 (enabled={}, preset={}, theme={})",
                 PulseOptConfig.get().enabled, PulseOptConfig.get().presetName, PulseOptConfig.get().uiTheme);
     }
 }

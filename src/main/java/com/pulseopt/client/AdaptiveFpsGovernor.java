@@ -388,7 +388,6 @@ public final class AdaptiveFpsGovernor {
             lastAutoGcNanos = now;
             SoundDedupeCache.clear();
             LightCache.clearAll();
-            EntityShadowCache.clearAll();
             StringWidthCache.invalidateAll();
             StringVisualOrderCache.clearNow();
             PreparedTextCache.clearNow();
@@ -398,7 +397,6 @@ public final class AdaptiveFpsGovernor {
             GroundItemStateCache.clearNow();
             WeatherColumnCache.clearNow();
             WallOcclusionCuller.clearNow();
-            BlockEntityStateCache.clearNow();
             DistantEntityStateCache.clearNow();
             com.pulseopt.util.BiomeLookupCache.invalidateAll();
             System.gc();
@@ -533,7 +531,6 @@ public final class AdaptiveFpsGovernor {
         cfg.sanitize();
         FrameThresholds.update(cfg, scale);
         LightCache.clearAll();
-        EntityShadowCache.clearAll();
         StringWidthCache.invalidateAll();
         StringVisualOrderCache.clearNow();
         PreparedTextCache.clearNow();
@@ -543,7 +540,6 @@ public final class AdaptiveFpsGovernor {
         GroundItemStateCache.clearNow();
         WeatherColumnCache.clearNow();
         WallOcclusionCuller.clearNow();
-        BlockEntityStateCache.clearNow();
         DistantEntityStateCache.clearNow();
         beginBenchWindow(5, true);
     }
@@ -640,7 +636,6 @@ public final class AdaptiveFpsGovernor {
             cfg.sanitize();
             FrameThresholds.update(cfg, scale);
             LightCache.clearAll();
-            EntityShadowCache.clearAll();
             StringWidthCache.invalidateAll();
             StringVisualOrderCache.clearNow();
             PreparedTextCache.clearNow();
@@ -650,7 +645,6 @@ public final class AdaptiveFpsGovernor {
             GroundItemStateCache.clearNow();
             WeatherColumnCache.clearNow();
             WallOcclusionCuller.clearNow();
-            BlockEntityStateCache.clearNow();
             DistantEntityStateCache.clearNow();
             if (mc.player != null) {
                 mc.player.sendSystemMessage(Component.literal("[PulseOpt A/B] Фаза 1 (ВЫКЛ): " + avgFps
@@ -677,7 +671,7 @@ public final class AdaptiveFpsGovernor {
                 String sF = dFps >= 0 ? "+" : "";
                 String sL = dLow >= 0 ? "+" : "";
                 String opsText = PulseOptStats.TRACKING ? (" | Сэкономлено: " + savedDelta + " оп.") : " | Телеметрия: OFF (0% оверхед)";
-                mc.player.sendSystemMessage(Component.literal("=== PulseOpt 0.1.0-alpha A/B СРАВНЕНИЕ (OFF vs " + cfg.presetName + ") ===")
+                mc.player.sendSystemMessage(Component.literal("=== PulseOpt 0.1.1-alpha A/B СРАВНЕНИЕ (OFF vs " + cfg.presetName + ") ===")
                         .withStyle(ChatFormatting.GOLD));
                 mc.player.sendSystemMessage(Component.literal(String.format(
                                 "ВЫКЛ: %d FPS (1%%: %d)  ->  ВКЛ: %d FPS (1%%: %d)",
@@ -703,7 +697,7 @@ public final class AdaptiveFpsGovernor {
         prevBench = lastBench;
         lastBench = new BenchResult(cfg.presetName, avgFps, onePctLow, pointOneLow, avgMs, savedDelta);
 
-        mc.player.sendSystemMessage(Component.literal("=== PulseOpt 0.1.0-alpha Benchmark (" + cfg.presetName + ") ===")
+        mc.player.sendSystemMessage(Component.literal("=== PulseOpt 0.1.1-alpha Benchmark (" + cfg.presetName + ") ===")
                 .withStyle(ChatFormatting.GOLD));
         mc.player.sendSystemMessage(Component.literal(String.format(
                         "Avg: %d FPS | 1%% Low: %d | 0.1%% Low: %d | Min/Max: %d/%d | %.2f мс",
@@ -738,7 +732,6 @@ public final class AdaptiveFpsGovernor {
         PulseOptHud.reset();
         restoreVanillaSettings(Minecraft.getInstance());
         LightCache.clearAll();
-        EntityShadowCache.clearAll();
         StringWidthCache.invalidateAll();
         StringVisualOrderCache.clearNow();
         PreparedTextCache.clearNow();
@@ -748,7 +741,6 @@ public final class AdaptiveFpsGovernor {
         GroundItemStateCache.clearNow();
         WeatherColumnCache.clearNow();
         WallOcclusionCuller.clearNow();
-        BlockEntityStateCache.clearNow();
         DistantEntityStateCache.clearNow();
         com.pulseopt.util.BiomeLookupCache.invalidateAll();
         scale = 1.0;

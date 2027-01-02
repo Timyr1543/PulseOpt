@@ -29,7 +29,8 @@ public abstract class FlameFeatureRendererMixin {
             TextureAtlasSprite fire1,
             Operation<Void> original
     ) {
-        if (!FrameThresholds.enabled || !FrameThresholds.fastFeaturePipeline || submit == null) {
+        if (!FrameThresholds.enabled || !FrameThresholds.fastFeaturePipeline
+                || FrameThresholds.irisShadersActive || submit == null) {
             original.call(submit, consumer, fire0, fire1);
             return;
         }

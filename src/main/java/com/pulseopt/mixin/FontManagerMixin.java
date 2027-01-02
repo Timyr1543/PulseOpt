@@ -1,10 +1,8 @@
 package com.pulseopt.mixin;
 
-import com.pulseopt.client.BlockEntityStateCache;
 import com.pulseopt.client.BlockTintFastCache;
 import com.pulseopt.client.ComponentWrapHelper;
 import com.pulseopt.client.DistantEntityStateCache;
-import com.pulseopt.client.EntityShadowCache;
 import com.pulseopt.client.GroundItemStateCache;
 import com.pulseopt.client.GuiItemStateCache;
 import com.pulseopt.client.LightCache;
@@ -35,10 +33,8 @@ public abstract class FontManagerMixin {
         WorldTextPrepareCache.clearNow();
         BlockTintFastCache.clearNow();
         LightCache.clearAll();
-        EntityShadowCache.clearAll();
         GuiItemStateCache.clearNow();
         GroundItemStateCache.clearNow();
-        BlockEntityStateCache.clearNow();
         DistantEntityStateCache.clearNow();
         WallOcclusionCuller.clearNow();
     }

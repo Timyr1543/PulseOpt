@@ -99,7 +99,7 @@ public final class PulseOptMixinPlugin implements IMixinConfigPlugin {
         hasStutterFix = loader.isModLoaded("stutterfix");
 
         if (!DETECTED_COMPANIONS.isEmpty()) {
-            LOGGER.info("PulseOpt 0.1.0-alpha loaded (148 unique mixins, 0 overlaps with {} companion mods: {})",
+            LOGGER.info("PulseOpt 0.1.1-alpha loaded (134 unique mixins, 0 overlaps with {} companion mods: {})",
                     DETECTED_COMPANIONS.size(), String.join(", ", DETECTED_COMPANIONS));
         }
     }

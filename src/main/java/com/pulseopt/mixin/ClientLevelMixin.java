@@ -6,12 +6,9 @@ import com.pulseopt.config.PulseOptConfig;
 import com.pulseopt.stats.PulseOptStats;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -21,8 +18,6 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -206,60 +201,6 @@ public abstract class ClientLevelMixin {
 
         if (distSq > FrameThresholds.clientEntityTickDistSq) {
             PulseOptStats.CLIENT_ENTITY_TICKS_SKIPPED.inc();
-            ci.cancel();
-        }
-    }
-
-    @Inject(method = "addDestroyBlockEffect", at = @At("HEAD"), cancellable = true)
-    private void pulseopt$cullOffScreenDestroyParticles(BlockPos pos, BlockState state, CallbackInfo ci) {
-        if (!FrameThresholds.enabled || !FrameThresholds.offScreenBlockBreakCull
-                || pos == null || !AdaptiveFpsGovernor.hasCamera()) {
-            return;
-        }
-        double dx = (pos.getX() + 0.5) - AdaptiveFpsGovernor.getCamX();
-        double dy = (pos.getY() + 0.5) - AdaptiveFpsGovernor.getCamY();
-        double dz = (pos.getZ() + 0.5) - AdaptiveFpsGovernor.getCamZ();
-        if ((dx * dx + dy * dy + dz * dz) > 100.0 && AdaptiveFpsGovernor.isOutsideViewCone(dx, dy, dz, 2.5)) {
-            PulseOptStats.BREAK_SPLASH_CULLED.inc();
-            ci.cancel();
-        }
-    }
-
-    @Inject(method = "addBreakingBlockEffect", at = @At("HEAD"), cancellable = true)
-    private void pulseopt$cullOffScreenBreakingParticles(BlockPos pos, Direction side, CallbackInfo ci) {
-        if (!FrameThresholds.enabled || !FrameThresholds.offScreenBlockBreakCull
-                || pos == null || !AdaptiveFpsGovernor.hasCamera()) {
-            return;
-        }
-        double dx = (pos.getX() + 0.5) - AdaptiveFpsGovernor.getCamX();
-        double dy = (pos.getY() + 0.5) - AdaptiveFpsGovernor.getCamY();
-        double dz = (pos.getZ() + 0.5) - AdaptiveFpsGovernor.getCamZ();
-        if ((dx * dx + dy * dy + dz * dz) > 100.0 && AdaptiveFpsGovernor.isOutsideViewCone(dx, dy, dz, 2.5)) {
-            PulseOptStats.BREAK_SPLASH_CULLED.inc();
-            ci.cancel();
-        }
-    }
-
-    @Inject(method = "animateTick", at = @At("HEAD"), cancellable = true)
-    private void pulseopt$throttleAnimateTick(int posX, int posY, int posZ, CallbackInfo ci) {
-        if (!FrameThresholds.enabled || !FrameThresholds.animateTickThrottling) {
-            return;
-        }
-        int interval = FrameThresholds.animateTickInterval;
-        if (interval > 1 && (this.pulseopt$tickCounter % interval) != 0) {
-            PulseOptStats.ANIMATE_TICKS_SKIPPED.inc();
-            ci.cancel();
-        }
-    }
-
-    @Inject(method = "doAnimateTick", at = @At("HEAD"), cancellable = true)
-    private void pulseopt$skipOuterAmbientScan(
-            int posX, int posY, int posZ, int range,
-            RandomSource random, Block block, BlockPos.MutableBlockPos blockPos,
-            CallbackInfo ci
-    ) {
-        if (FrameThresholds.enabled && FrameThresholds.fastAmbientBlockScan && range > 16) {
-            PulseOptStats.AMBIENT_SCANS_SKIPPED.inc();
             ci.cancel();
         }
     }

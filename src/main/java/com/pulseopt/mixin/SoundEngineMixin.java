@@ -2,7 +2,6 @@ package com.pulseopt.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.pulseopt.client.AdaptiveFpsGovernor;
 import com.pulseopt.client.FrameThresholds;
 import com.pulseopt.stats.PulseOptStats;
@@ -16,15 +15,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.List;
-import java.util.stream.Stream;
-
 /**
- * PURE ENGINE STABILITY (0.2.0-alpha, 0-Boxing @WrapMethod):
+ * PURE ENGINE STABILITY (0.1.0-alpha, 0-Boxing @WrapMethod):
  * 1. Throttles native OpenAL/MMDevApi audio device hot-swap polling (shouldChangeDevice) from 20Hz to 1Hz,
  *    eliminating 95% of native Windows audio-driver JNI micro-stutters on the Render Thread!
- * 2. Avoids allocating a Java Stream pipeline on empty queuedTickableSounds every tick.
- * 3. Delta-caches SoundEngine.updateSource(Camera): eliminates 4 heap allocs/frame (2x Vec3 + ListenerTransform + lambda)
+ * 2. Delta-caches SoundEngine.updateSource(Camera): eliminates 4 heap allocs/frame (2x Vec3 + ListenerTransform + lambda)
  *    + cross-thread SoundEngineExecutor wakeups + OpenAL JNI listener updates when stationary or >60Hz!
  */
 @Mixin(SoundEngine.class)
@@ -106,19 +101,5 @@ public abstract class SoundEngineMixin {
             return false;
         }
         return original.call();
-    }
-
-    @WrapOperation(
-            method = "tickInGameSound",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/util/List;stream()Ljava/util/stream/Stream;"
-            )
-    )
-    private <E> Stream<E> pulseopt$skipEmptyQueuedSoundStream(List<E> list, Operation<Stream<E>> original) {
-        if (FrameThresholds.enabled && FrameThresholds.soundDevicePollThrottle && list.isEmpty()) {
-            return Stream.empty();
-        }
-        return original.call(list);
     }
 }

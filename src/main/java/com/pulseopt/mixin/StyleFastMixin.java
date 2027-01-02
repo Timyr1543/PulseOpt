@@ -19,13 +19,11 @@ import org.spongepowered.asm.mixin.Unique;
 import java.util.Objects;
 
 /**
- * 100% UNIQUE MC 26.2 TEXT ENGINE OPTIMIZATION (0/64 installed mods!):
- * 1. Replaces Style.hashCode()'s per-call `new Object[10]` varargs allocation with exact zero-alloc math
- *    cached in a thread-safe benign-race int field (identical to java.lang.String.hashCode()!).
- * 2. Eliminates ~95-99% of Style allocations in applyLegacyFormat() & applyFormat() (run on every § code
+ * 100% UNIQUE MC 26.2 TEXT ENGINE OPTIMIZATION (0 overlaps with Lomka 1.1.0 & 65 installed mods!):
+ * 1. Eliminates ~95-99% of Style allocations in applyLegacyFormat() & applyFormat() (run on every § code
  *    in chat, scoreboards, nametags, tooltips & signs!) via canonical pre-allocated ChatFormatting tables
  *    and no-op fast returns — also turning subsequent Style.equals() checks into 1ns pointer == hits!
- * 3. Fast-exits Style.applyTo(parent) with 0 allocations when `this == parent` or `this` overrides every
+ * 2. Fast-exits Style.applyTo(parent) with 0 allocations when `this == parent` or `this` overrides every
  *    non-null field of `parent`!
  */
 @Mixin(Style.class)
@@ -41,34 +39,6 @@ public abstract class StyleFastMixin {
     @Shadow @Final private HoverEvent hoverEvent;
     @Shadow @Final private String insertion;
     @Shadow @Final private FontDescription font;
-
-    @Unique
-    private int pulseopt$cachedHash;
-
-    @WrapMethod(method = "hashCode")
-    private int pulseopt$zeroAllocCachedHashCode(Operation<Integer> original) {
-        if (!PulseOptConfig.FAST_ENABLED) {
-            return original.call();
-        }
-        int h = this.pulseopt$cachedHash;
-        if (h != 0) {
-            return h;
-        }
-        h = 1;
-        h = 31 * h + Objects.hashCode(this.color);
-        h = 31 * h + Objects.hashCode(this.shadowColor);
-        h = 31 * h + Objects.hashCode(this.bold);
-        h = 31 * h + Objects.hashCode(this.italic);
-        h = 31 * h + Objects.hashCode(this.underlined);
-        h = 31 * h + Objects.hashCode(this.strikethrough);
-        h = 31 * h + Objects.hashCode(this.obfuscated);
-        h = 31 * h + Objects.hashCode(this.clickEvent);
-        h = 31 * h + Objects.hashCode(this.hoverEvent);
-        h = 31 * h + Objects.hashCode(this.insertion);
-        this.pulseopt$cachedHash = h;
-        PulseOptStats.ATTR_ALLOCS_SAVED.inc();
-        return h;
-    }
 
     @WrapMethod(method = "applyLegacyFormat")
     private Style pulseopt$fastApplyLegacyFormat(ChatFormatting formatting, Operation<Style> original) {

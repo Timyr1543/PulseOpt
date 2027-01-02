@@ -75,7 +75,7 @@ public final class PulseOptScreen extends Screen {
     private int searchX, searchY, searchW, searchH;
 
     public PulseOptScreen(Screen parent) {
-        super(Component.literal("PulseOpt 0.1.0-alpha"));
+        super(Component.literal("PulseOpt 0.1.1-alpha"));
         this.parent = parent;
     }
 
@@ -175,22 +175,18 @@ public final class PulseOptScreen extends Screen {
                 "4x4 пространственная сетка чанков с точечной инвалидацией (~99.5% попаданий без volatile!)",
                 "ENGINE", 0xFF34D399,
                 () -> cfg.fastChunkLookupCache, v -> { cfg.fastChunkLookupCache = v; markCustom(cfg); }));
-        out.add(UiCard.toggle("0-Alloc GUI и шрифты (0-Matrix Glyph + Atlas + Bounds)",
-                "0-Matrix BakedSheetGlyph, Glyph textureSetup, Blit/Tiled/GuiItem/Text bounds, Atlas и GuiRenderer!",
+        out.add(UiCard.toggle("0-Alloc GUI и шрифты (Blit + Tiled + Atlas + Bounds)",
+                "0-Alloc Blit/Tiled/GuiItem/Text bounds, PictureInPicture, ScissorStack, Atlas и GuiRenderer!",
                 "GUI+++", 0xFF22D3EE,
                 () -> cfg.fastGuiPipeline, v -> { cfg.fastGuiPipeline = v; markCustom(cfg); }));
-        out.add(UiCard.toggle("0-Alloc Feature-конвейер (O(1) Phases + Sort + Models)",
-                "O(1) SubmitNodeStorage/SimplePhase, 0-Alloc TranslucentSort, Custom, MovingBlock и BlockModel!",
+        out.add(UiCard.toggle("0-Alloc Feature-конвейер (O(1) Phases + Flame + Models)",
+                "O(1) SubmitNodeStorage/SimplePhase, Custom, MovingBlock, Flame, BlockModel и NameTag!",
                 "CPU+++", 0xFF34D399,
                 () -> cfg.fastFeaturePipeline, v -> { cfg.fastFeaturePipeline = v; markCustom(cfg); }));
         out.add(UiCard.toggle("Внутритиковый кэш сущностей + игроков + голограмм (1024 2-way)",
                 "1024-слот 2-way кэш мобов, дропа, рамок, RemotePlayer (>6м) и Display-голограмм (-90% CPU!)",
                 "FPS+++", 0xFF34D399,
                 () -> cfg.temporalEntityCache, v -> { cfg.temporalEntityCache = v; markCustom(cfg); }));
-        out.add(UiCard.toggle("Внутритиковый кэш блок-сущностей (1024 2-way + 2x Сундуки)",
-                "1024-слот 2-way кэш сундуков (1x+2x), шалкеров, табличек, кафедр, колоколов, костров и горшков!",
-                "FPS+++", 0xFF22D3EE,
-                () -> cfg.temporalBlockEntityCache, v -> { cfg.temporalBlockEntityCache = v; markCustom(cfg); }));
         out.add(UiCard.toggle("0-Latency Кэш рейкаста прицела (Minecraft.pick)",
                 "Кэширует рейкаст блока при неподвижной камере в рамках тика (мобы и движения всегда 100% live!)",
                 "CPU++", 0xFF38BDF8,
@@ -239,10 +235,6 @@ public final class PulseOptScreen extends Screen {
                 "Убирает ~95% повторных 64-угловых Gaussian-выборок неба, тумана и облаков в кадре",
                 "CPU+++", 0xFF2DD4BF,
                 () -> cfg.envAttributeFrameCache, v -> { cfg.envAttributeFrameCache = v; markCustom(cfg); }));
-        out.add(UiCard.toggle("Попиксельный кэш теней сущностей (512 сл.)",
-                "Убирает ~90% сканов чанков и аллокаций BlockPos/ShadowPiece на тенях (тени 100% те же!)",
-                "0-ALLOC", 0xFF22D3EE,
-                () -> cfg.entityShadowCache, v -> { cfg.entityShadowCache = v; markCustom(cfg); }));
         out.add(UiCard.toggle("Защита от OpenAL-фризов (20 Гц -> 1 Гц)",
                 "Снижает на 95% нативные Windows JNI-опросы аудиоустройств (повышает 1% и 0.1% Low!)",
                 "1% LOW+", 0xFF60A5FA,
@@ -263,10 +255,6 @@ public final class PulseOptScreen extends Screen {
                 "Убирает холостые MutableBoolean/lambda в ToastManager и сканы биомов при тихой музыке",
                 "0-ALLOC", 0xFF60A5FA,
                 () -> cfg.skipIdleToastMusicTicks, v -> { cfg.skipIdleToastMusicTicks = v; markCustom(cfg); }));
-        out.add(UiCard.toggle("Вырезать клиент. Entity.isInWall() (0-Stream)",
-                "Убирает Stream/AABB/VoxelShape проверки удушья у чужих сущностей на клиенте",
-                "0-ALLOC", 0xFF22D3EE,
-                () -> cfg.skipClientRemoteWallCheck, v -> { cfg.skipClientRemoteWallCheck = v; markCustom(cfg); }));
         out.add(UiCard.toggle("0-px пре-куллинг безымянных пустых ArmorStand",
                 "Мгновенно отсекает безымянные пустые стойки-маркеры на хабах (NPC, питомцы и Костеранг защищены!)",
                 "HUB+++", 0xFF38BDF8,
@@ -275,12 +263,8 @@ public final class PulseOptScreen extends Screen {
                 "Убирает тысячи EnumMap-аллокаций и холостых inventoryTick у чужих мобов и игроков",
                 "0-ALLOC", 0xFF22D3EE,
                 () -> cfg.skipClientRemoteEquipmentTick, v -> { cfg.skipClientRemoteEquipmentTick = v; markCustom(cfg); }));
-        out.add(UiCard.toggle("0-Alloc Кэш света сущностей (50мс TTL)",
-                "Убирает до 90% запросов освещения и аллокаций BlockPos на каждом кадре",
-                "0-ALLOC", 0xFF22D3EE,
-                () -> cfg.entityLightCache, v -> { cfg.entityLightCache = v; markCustom(cfg); }));
         out.add(UiCard.toggle("3D View-Cone Frustum Pre-Cull (0-sqrt)",
-                "Отсекает ~75% невидимых сущностей, сундуков и частиц вне экрана до Frustum",
+                "Отсекает ~75% невидимых сущностей и частиц вне экрана до Frustum",
                 "ENGINE", 0xFF22D3EE,
                 () -> cfg.viewConeFrustumPreCull, v -> { cfg.viewConeFrustumPreCull = v; markCustom(cfg); }));
         out.add(UiCard.toggle("Вырезать лишние pushEntities на клиенте",
@@ -299,10 +283,6 @@ public final class PulseOptScreen extends Screen {
                 "Сундуки/спавнеры/костры вне экрана тикают 1/8, вдали 1/4 (<10м = 20 TPS)",
                 "ENGINE", 0xFF22D3EE,
                 () -> cfg.throttleClientBlockEntityTicks, v -> { cfg.throttleClientBlockEntityTicks = v; markCustom(cfg); }));
-        out.add(UiCard.toggle("Ускорение doAnimateTick (-50% сканов чанков)",
-                "Убирает дальний 32м проход (6670 проверок/с), оставляя <16м на 100%",
-                "CPU+++", 0xFF34D399,
-                () -> cfg.fastAmbientBlockScan, v -> { cfg.fastAmbientBlockScan = v; markCustom(cfg); }));
         out.add(UiCard.toggle("Пропуск тригонометрии ходьбы вне экрана",
                 "Не считает calculateEntityAnimation у мобов за пределами 3D View-Cone",
                 "CPU++", 0xFF34D399,
@@ -320,14 +300,13 @@ public final class PulseOptScreen extends Screen {
                 "CPU+", 0xFFFBBF24,
                 () -> cfg.throttleAmbientSounds,
                 v -> { cfg.throttleAmbientSounds = v; cfg.skipIdleTutorialTicks = v; markCustom(cfg); }));
-        out.add(UiCard.toggle("Куллинг зелий, бега, брызг и ломания за спиной",
-                "Убирает спавн лишних частиц завитков, бега, воды и ломания вне поля зрения",
+        out.add(UiCard.toggle("Куллинг зелий, бега и брызг за спиной",
+                "Убирает спавн лишних частиц завитков, бега и брызг воды вне поля зрения",
                 "ENGINE", 0xFF22D3EE,
                 () -> cfg.cullOffScreenPotionEffects,
                 v -> {
                     cfg.cullOffScreenPotionEffects = v;
                     cfg.cullOffScreenSprintParticles = v;
-                    cfg.offScreenBlockBreakCull = v;
                     cfg.offScreenWaterSplashCull = v;
                     markCustom(cfg);
                 }));
@@ -427,16 +406,6 @@ public final class PulseOptScreen extends Screen {
                 () -> cfg.armorGlintMaxDistance, 0, 48, 2,
                 v -> { cfg.cullDistantArmorGlintTrim = true; cfg.armorGlintMaxDistance = v; markCustom(cfg); },
                 v -> v <= 0.1 ? "ВЫКЛ ВСЕ" : ((int) Math.round(v)) + "м"));
-        out.add(UiCard.toggle("LOD 2-го слоя скина дальних игроков",
-                "Снимает куртку/рукава/штаны 2-го слоя вдали — вдвое меньше кубов на игрока в хабе!",
-                "HUB+++", 0xFF38BDF8,
-                () -> cfg.cullDistantPlayerSecondLayer, v -> { cfg.cullDistantPlayerSecondLayer = v; markCustom(cfg); }));
-        out.add(UiCard.slider("Дальность 2-го слоя скина игроков",
-                "Свой скин не трогает; у дальних игроков в толпе убирает лишние внешние кубы",
-                "GPU++", 0xFF38BDF8,
-                () -> cfg.playerSecondLayerMaxDistance, 6, 64, 2,
-                v -> { cfg.cullDistantPlayerSecondLayer = true; cfg.playerSecondLayerMaxDistance = v; markCustom(cfg); },
-                v -> ((int) Math.round(v)) + "м"));
         out.add(UiCard.toggle("LOD дальних TextDisplay голограмм",
                 "Скрывает нечитаемый 2-пиксельный плавающий TextDisplay-текст на дистанции",
                 "GPU++", 0xFF34D399,
@@ -500,34 +469,6 @@ public final class PulseOptScreen extends Screen {
                 "Shelf, Trial Vault и Brushable Block: сами блоки 100% видны, мелкие предметы вдали скрыты",
                 "GPU++", 0xFF2DD4BF,
                 () -> cfg.cullDistantShelfVaultItems, v -> { cfg.cullDistantShelfVaultItems = v; markCustom(cfg); }));
-        out.add(UiCard.toggle("Куллинг блок-сущностей (сундуки, таблички)",
-                "Ограничивает рендер дальних сундуков, знамён и кроватей",
-                "+++ FPS", 0xFF34D399,
-                () -> cfg.blockEntityRenderCulling, v -> { cfg.blockEntityRenderCulling = v; markCustom(cfg); }));
-        out.add(UiCard.slider("Дальность блок-сущностей",
-                "Максимальная дистанция рендера сундуков, табличек, знамён",
-                "++ FPS", 0xFF34D399,
-                () -> cfg.blockEntityRenderDistance, 10, 80, 2,
-                v -> { cfg.blockEntityRenderDistance = v; markCustom(cfg); },
-                v -> ((int) Math.round(v)) + "м"));
-        out.add(UiCard.slider("Дальность лучей маяков (Beacon)",
-                "Убирает полупрозрачный овердро дальних лучей маяков",
-                "+ FPS", 0xFF38BDF8,
-                () -> cfg.beaconBeamMaxDistance, 8, 128, 4,
-                v -> { cfg.cullDistantBeacons = true; cfg.beaconBeamMaxDistance = v; markCustom(cfg); },
-                v -> ((int) Math.round(v)) + "м"));
-        out.add(UiCard.slider("Дальность книг чаровален (0 = выкл)",
-                "Скрывает вращающиеся книги над столами зачарования",
-                "+ FPS", 0xFF38BDF8,
-                () -> cfg.enchantBookMaxDistance, 0, 32, 2,
-                v -> { cfg.cullEnchantBooks = true; cfg.enchantBookMaxDistance = v; markCustom(cfg); },
-                v -> v <= 0.1 ? "ВЫКЛ ВСЕ" : ((int) Math.round(v)) + "м"));
-        out.add(UiCard.slider("Дальность теней сущностей (0 = выкл все)",
-                "Убирает полупрозрачные круглые тени под дальними сущностями",
-                "++ FPS", 0xFF34D399,
-                () -> cfg.shadowMaxDistance, 0, 48, 2,
-                v -> { cfg.shadowCulling = true; cfg.shadowMaxDistance = v; markCustom(cfg); },
-                v -> v <= 0.1 ? "ВЫКЛ ВСЕ" : ((int) Math.round(v)) + "м"));
         out.add(UiCard.slider("Дальность огня на горящих мобах (0 = выкл)",
                 "Убирает тяжёлые спрайты огня на горящих мобах в фермах",
                 "++ FPS", 0xFF34D399,
@@ -583,17 +524,6 @@ public final class PulseOptScreen extends Screen {
                 () -> cfg.maxParticlesPerTick, 10, 300, 10,
                 v -> { cfg.maxParticlesPerTick = (int) Math.round(v); markCustom(cfg); },
                 v -> ((int) Math.round(v)) + "/тик"));
-        out.add(UiCard.slider("Интервал AnimateTick (эффекты блоков)",
-                "Снижает частоту случайного сканирования блоков вокруг игрока",
-                "CPU+", 0xFFFBBF24,
-                () -> cfg.animateTickInterval, 1, 8, 1,
-                v -> {
-                    int iv = (int) Math.round(v);
-                    cfg.animateTickInterval = iv;
-                    cfg.animateTickThrottling = iv > 1;
-                    markCustom(cfg);
-                },
-                v -> "1/" + ((int) Math.round(v))));
         out.add(UiCard.toggle("0-Alloc дедупликация и куллинг звуков",
                 "Примитивная хэш-таблица без аллокаций: убирает спам звуков до OpenAL",
                 "0-ALLOC", 0xFF22D3EE,
@@ -717,7 +647,7 @@ public final class PulseOptScreen extends Screen {
         g.fill(contentX, footY - 2, winX + winW - 10, footY - 1, 0x55233349);
         String tip = hoveredTooltip != null
                 ? hoveredTooltip
-                : ("PulseOpt 0.1.0-alpha  •  148 уникальных миксинов  •  9 тем  •  0-Cost Telemetry  •  Наведите на опцию");
+                : ("PulseOpt 0.1.1-alpha  •  134 уникальных миксина  •  9 тем  •  0-Cost Telemetry  •  Наведите на опцию");
         g.text(this.font, ellipsize(tip, contentW - 4), contentX, footY + 2, hoveredTooltip != null ? theme.primary : COL_TEXT_MUTE, false);
     }
 
@@ -731,7 +661,7 @@ public final class PulseOptScreen extends Screen {
         int bw = sideW - 20;
 
         g.text(this.font, "PULSEOPT", sx, winY + 10, theme.primary, true);
-        g.text(this.font, "v0.1.0-alpha", sx, winY + 21, theme.secondary, false);
+        g.text(this.font, "v0.1.1-alpha", sx, winY + 21, theme.secondary, false);
 
         int pwrY = winY + 34;
         boolean pwrHover = isInside(mouseX, mouseY, sx, pwrY, bw, 18);
@@ -768,7 +698,7 @@ public final class PulseOptScreen extends Screen {
         g.outline(sx, thY, bw, 18, COL_BORDER);
         g.text(this.font, ellipsize(theme.id, bw - 24), sx + 20, thY + 5, COL_TEXT, false);
 
-        g.text(this.font, ellipsize("Комп.: " + PulseOptMixinPlugin.getDetectedCompanions().size() + " | 148 уник.", bw),
+        g.text(this.font, ellipsize("Комп.: " + PulseOptMixinPlugin.getDetectedCompanions().size() + " | 134 уник.", bw),
                 sx, winY + winH - 49, COL_TEXT_MUTE, false);
         g.text(this.font, ellipsize("Клавиша: [F9]", bw), sx, winY + winH - 38, COL_TEXT_MUTE, false);
 
@@ -1018,7 +948,7 @@ public final class PulseOptScreen extends Screen {
             case TELEMETRY -> {
                 g.fill(x, y, x + w, y + h, COL_CARD);
                 g.outline(x, y, w, h, COL_BORDER);
-                g.text(this.font, "Телеметрия PulseOpt 0.1.0-alpha (148 уник. | Кэш света " + LightCache.getHitRatePercent() + "%)",
+                g.text(this.font, "Телеметрия PulseOpt 0.1.1-alpha (134 уник. | Кэш света " + LightCache.getHitRatePercent() + "%)",
                         x + 10, y + 7, COL_AMBER, true);
 
                 int c1 = x + 10;
@@ -1238,19 +1168,16 @@ public final class PulseOptScreen extends Screen {
                 if (isInside(mx, my, x2, y, third, h)) {
                     SoundDedupeCache.clear();
                     LightCache.clearAll();
-                    EntityShadowCache.clearAll();
                     StringWidthCache.invalidateAll();
                     StringVisualOrderCache.clearNow();
                     PreparedTextCache.clearNow();
                     ComponentWrapHelper.clearNow();
-                    XpOrbQuadPool.clearNow();
                     WorldTextPrepareCache.clearNow();
                     BlockTintFastCache.clearNow();
                     GuiItemStateCache.clearNow();
                     GroundItemStateCache.clearNow();
                     WeatherColumnCache.clearNow();
                     WallOcclusionCuller.clearNow();
-                    BlockEntityStateCache.clearNow();
                     DistantEntityStateCache.clearNow();
                     BiomeLookupCache.invalidateAll();
                     System.gc();

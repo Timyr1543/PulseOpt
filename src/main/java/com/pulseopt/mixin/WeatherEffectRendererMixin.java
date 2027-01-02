@@ -28,23 +28,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(WeatherEffectRenderer.class)
 public abstract class WeatherEffectRendererMixin {
 
-    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void pulseopt$weatherFastPath(
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
+    private void pulseopt$weatherColumnCheckLevel(
             ClientLevel level,
             float partialTick,
             Vec3 cameraPos,
             WeatherRenderState renderState,
             CallbackInfo ci
     ) {
-        if (!FrameThresholds.enabled) {
-            return;
+        if (FrameThresholds.enabled && FrameThresholds.weatherColumnCache) {
+            WeatherColumnCache.checkLevel(level);
         }
-        if (FrameThresholds.fastWeather) {
-            PulseOptStats.SKY_CLOUD_WEATHER_SKIPPED.inc();
-            ci.cancel();
-            return;
-        }
-        WeatherColumnCache.checkLevel(level);
     }
 
     @WrapOperation(

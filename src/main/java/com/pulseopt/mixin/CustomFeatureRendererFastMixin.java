@@ -28,7 +28,8 @@ public abstract class CustomFeatureRendererFastMixin extends RenderTypeFeatureRe
             List<CustomFeatureRenderer.Submit> submits,
             Operation<Void> original
     ) {
-        if (!FrameThresholds.enabled || !FrameThresholds.fastFeaturePipeline || submits == null) {
+        if (!FrameThresholds.enabled || !FrameThresholds.fastFeaturePipeline
+                || FrameThresholds.irisShadersActive || submits == null) {
             original.call(ctx, submits);
             return;
         }
